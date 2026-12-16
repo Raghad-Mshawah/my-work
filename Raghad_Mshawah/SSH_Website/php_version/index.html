@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حلقة بحث تقنية: SSH & SSH Keys | إعداد رغد مشوح</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="bg-glow"></div>
+
+<nav class="navbar">
+    <div class="brand">
+        <span class="brand-icon">🔐</span>
+        <span>SSH &amp; SSH Keys</span>
+    </div>
+    <div class="nav-links">
+        <a href="#intro">المقدمة والتعريف</a>
+        <a href="#objectives">الأهداف والآلية</a>
+        <a href="#uses">الاستخدامات والفوائد</a>
+        <a href="#howto">طريقة الاستخدام</a>
+        <a href="#alternatives">المقارنة</a>
+        <a href="#demo">التجربة العملية</a>
+        <a href="#opinion">الرأي والمصادر</a>
+    </div>
+</nav>
+
+<header class="hero">
+    <div class="hero-content">
+        <span class="tag-pill">حلقة بحث تقنية — المقرر الدراسي: Web 3 / Web 4</span>
+        <h1>SSH &amp; SSH Keys</h1>
+        <p class="hero-sub">بروتوكول الاتصال الآمن ومفاتيح المصادقة الرقمية</p>
+        <p class="hero-summary">
+            دراسة تقنية شاملة تتناول بنية بروتوكول SSH، آليات التشفير والمصادقة بالمفاتيح الرقمية، التطبيقات الواقعية على GitHub والسحابة، وتجربة عملية موثّقة لحل مشكلة حجب المنفذ 22.
+        </p>
+        <div class="meta-cards">
+            <div class="meta-card"><span>إعداد الطالبة:</span> <strong>رغد مشوح</strong></div>
+            <div class="meta-card"><span>بإشراف:</span> <strong>م. عبدالله الحاج عمر</strong></div>
+            <div class="meta-card"><span>موعد التسليم:</span> <strong>2026-12-15</strong></div>
+        </div>
+    </div>
+</header>
+
+<main class="container">
+
+    <!-- المقدمة والتعريف -->
+    <section id="intro" class="panel">
+        <div class="section-header">
+            <span class="sec-num">01</span>
+            <h2>مقدمة البحث والتعريف (Definition)</h2>
+        </div>
+        <p>
+            مع التوسع الكبير في تطوير البرمجيات وإدارة الخوادم السحابية، برزت الحاجة الملحّة إلى قناة اتصال تحمي سرية البيانات والأوامر البرمجية من التنصّت عبر الشبكات غير الآمنة. هنا يظهر بروتوكول <strong>SSH (Secure Shell)</strong> أو «الصَدَفة الآمنة»، وهو بروتوكول شبكي يعمل في طبقة التطبيقات فوق TCP ويستخدم افتراضياً <strong>المنفذ 22</strong>.
+        </p>
+
+        <div class="cards-grid three-cols">
+            <div class="glass-card">
+                <div class="card-icon">🔒</div>
+                <h3>التشفير (Encryption)</h3>
+                <p>حماية سرية البيانات المتبادلة بين الجهازين ومنع أي طرف غير مصرّح له من قراءتها.</p>
+            </div>
+            <div class="glass-card">
+                <div class="card-icon">🪪</div>
+                <h3>المصادقة (Authentication)</h3>
+                <p>التحقق من هوية الخادم والمستخدم قبل منح صلاحية الوصول إلى النظام.</p>
+            </div>
+            <div class="glass-card">
+                <div class="card-icon">🛡️</div>
+                <h3>سلامة البيانات (Integrity)</h3>
+                <p>التأكد من عدم تعرض البيانات لأي تعديل أو تلاعب أثناء عبورها الشبكة باستخدام MAC.</p>
+            </div>
+        </div>
+
+        <h3 class="sub-heading">ما هي مفاتيح SSH (SSH Keys) وما الفرق بينها؟</h3>
+        <div class="cards-grid two-cols">
+            <div class="glass-card border-cyan">
+                <h3>المفتاح العام (Public Key) — <code>id_ed25519.pub</code></h3>
+                <p>يُشارك مع الخادم البعيد أو حساب GitHub، ويُحفظ في ملف <code>authorized_keys</code> للتحقق من هوية المستخدم عند طلب الدخول.</p>
+            </div>
+            <div class="glass-card border-indigo">
+                <h3>المفتاح الخاص (Private Key) — <code>id_ed25519</code></h3>
+                <p>يبقى سرياً على جهاز المستخدم فقط ولا يُرسل عبر الشبكة أبداً، ويمكن حمايته بعبارة مرور (<strong>Passphrase</strong>). وتُفضَّل خوارزمية <strong>Ed25519</strong> (RFC 8709) لسرعتها وقوتها.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- الأهداف وآلية العمل التفاعلية -->
+    <section id="objectives" class="panel">
+        <div class="section-header">
+            <span class="sec-num">02</span>
+            <h2>الهدف من وجوده وآلية العمل التفاعلية (Objectives &amp; Mechanism)</h2>
+        </div>
+        <p>
+            ظهر SSH بديلاً آمناً لبروتوكولات قديمة مثل <code>Telnet</code> و<code>rlogin</code> التي كانت تنقل كلمات المرور والبيانات كنص واضح غير مشفّر. ويعمل البروتوكول عبر ثلاث طبقات (النقل RFC 4253، المصادقة RFC 4252، والاتصال RFC 4254) لتنفيذ ثلاث وظائف: <strong>تنفيذ الأوامر عن بُعد</strong>، <strong>نقل الملفات بأمان (SFTP/SCP)</strong>، و<strong>إنشاء الأنفاق المشفّرة (Tunneling)</strong>.
+        </p>
+
+        <div class="interactive-box">
+            <div class="box-label">⚡ محاكي مراحل تأسيس اتصال SSH والمصادقة (اضغط على كل خطوة):</div>
+            <div class="step-tabs">
+                <button class="step-tab active" onclick="showStep(0)">1. بدء الاتصال</button>
+                <button class="step-tab" onclick="showStep(1)">2. تبادل المفاتيح</button>
+                <button class="step-tab" onclick="showStep(2)">3. هوية الخادم</button>
+                <button class="step-tab" onclick="showStep(3)">4. تشفير القناة</button>
+                <button class="step-tab" onclick="showStep(4)">5. مصادقة المستخدم</button>
+                <button class="step-tab" onclick="showStep(5)">6. بدء الجلسة</button>
+            </div>
+
+            <div class="flow-visual">
+                <div class="flow-node">
+                    <span class="node-emoji">💻</span>
+                    <strong>جهاز المستخدم (Client)</strong>
+                    <small>Private Key + known_hosts</small>
+                </div>
+                <div class="flow-channel" id="flowChannel">⬅️ طلب اتصال TCP على المنفذ 22 ➡️</div>
+                <div class="flow-node">
+                    <span class="node-emoji">🖥️</span>
+                    <strong>الخادم البعيد (Server)</strong>
+                    <small>Host Key + authorized_keys</small>
+                </div>
+            </div>
+            <div class="flow-explanation" id="flowExplanation">
+                <strong>1. بدء الاتصال:</strong> يبدأ المستخدم الاتصال عبر برنامج عميل SSH بتحديد عنوان الخادم واسم المستخدم.
+            </div>
+        </div>
+    </section>
+
+    <!-- أين يستخدم والفوائد والتكلفة -->
+    <section id="uses" class="panel">
+        <div class="section-header">
+            <span class="sec-num">03</span>
+            <h2>أين يُستخدم، الفوائد العملية، والتكلفة</h2>
+        </div>
+
+        <div class="cards-grid two-cols">
+            <div class="glass-card">
+                <h3>🌐 أبرز المنصات والأنظمة</h3>
+                <ul class="styled-list">
+                    <li><strong>GitHub:</strong> تنفيذ <code>Push</code> و<code>Pull</code> للمستودعات دون كلمة مرور (عبر المنفذ 22 أو المنفذ 443).</li>
+                    <li><strong>Amazon AWS (EC2):</strong> الوسيلة الأساسية للاتصال بخوادم Linux السحابية وإدارتها.</li>
+                    <li><strong>Microsoft Azure:</strong> المصادقة الآمنة للدخول إلى الأجهزة الافتراضية Linux VMs.</li>
+                    <li><strong>خوادم Linux وUnix:</strong> إدارة مراكز البيانات ومتابعة الخدمات عن بُعد.</li>
+                </ul>
+            </div>
+            <div class="glass-card">
+                <h3>💎 الفوائد ونموذج الترخيص</h3>
+                <ul class="styled-list">
+                    <li><strong>للمبرمج:</strong> سرعة الوصول وتجنب تكرار كلمات المرور باستخدام <code>ssh-agent</code>.</li>
+                    <li><strong>للشركات:</strong> تخصيص مفتاح مستقل لكل موظف وتنظيم الصلاحيات.</li>
+                    <li><strong>مجاني أم مدفوع؟</strong> بروتوكول SSH وحزمة <strong>OpenSSH</strong> مجانيان بالكامل ومفتوحا المصدر (تم التحقق بتاريخ 15 ديسمبر 2026)، بينما تكون التكلفة فقط لاستئجار الخوادم السحابية.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- طريقة الاستخدام -->
+    <section id="howto" class="panel">
+        <div class="section-header">
+            <span class="sec-num">04</span>
+            <h2>طريقة الاستخدام (How to Use)</h2>
+        </div>
+        <p>يمكنك نسخ الأوامر الجاهزة مباشرة لتوليد المفاتيح والاتصال بالخوادم أو بـ GitHub:</p>
+
+        <div class="cmd-grid">
+            <div class="cmd-card">
+                <div class="cmd-top">
+                    <span>1. إنشاء زوج مفاتيح Ed25519</span>
+                    <button class="copy-btn" onclick="copyCode('c1')">نسخ</button>
+                </div>
+                <pre id="c1">ssh-keygen -t ed25519 -C "ssh-demo-laptop"</pre>
+            </div>
+
+            <div class="cmd-card">
+                <div class="cmd-top">
+                    <span>2. نسخ المفتاح العام إلى الخادم (Linux/macOS)</span>
+                    <button class="copy-btn" onclick="copyCode('c2')">نسخ</button>
+                </div>
+                <pre id="c2">ssh-copy-id username@server_address</pre>
+            </div>
+
+            <div class="cmd-card">
+                <div class="cmd-top">
+                    <span>3. نسخ المفتاح العام في Windows PowerShell</span>
+                    <button class="copy-btn" onclick="copyCode('c3')">نسخ</button>
+                </div>
+                <pre id="c3">Get-Content ~\.ssh\id_ed25519.pub | clip</pre>
+            </div>
+
+            <div class="cmd-card">
+                <div class="cmd-top">
+                    <span>4. حماية صلاحيات المفتاح الخاص (Linux/macOS)</span>
+                    <button class="copy-btn" onclick="copyCode('c4')">نسخ</button>
+                </div>
+                <pre id="c4">chmod 600 ~/.ssh/id_ed25519</pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- البدائل والمقارنة -->
+    <section id="alternatives" class="panel">
+        <div class="section-header">
+            <span class="sec-num">05</span>
+            <h2>مقارنة SSH بالبروتوكولات البديلة (Alternatives)</h2>
+        </div>
+        <input type="text" id="searchBox" class="search-bar" onkeyup="searchProtocols()" placeholder="🔍 ابحث باسم البروتوكول أو الوظيفة (مثل: Telnet, SFTP, RDP)...">
+        <div class="table-container">
+            <table id="protoTable">
+                <thead>
+                    <tr>
+                        <th>البروتوكول / الأداة</th>
+                        <th>الوظيفة الأساسية</th>
+                        <th>التشفير والأمان</th>
+                        <th>الفرق عن SSH ومجال الاستخدام</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>SSH</strong></td>
+                        <td>الاتصال بسطر الأوامر وإدارة الخوادم عن بُعد</td>
+                        <td><span class="status ok">مشفّر بالكامل (عالي الأمان)</span></td>
+                        <td>المعيار الأساسي لإدارة خوادم Linux والاتصال بـ Git</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Telnet</strong></td>
+                        <td>الاتصال النصي وتنفيذ الأوامر عن بُعد</td>
+                        <td><span class="status bad">غير مشفّر (نص واضح)</span></td>
+                        <td>أقدم من SSH وأقل أماناً؛ استُبدل بـ SSH في الشبكات العامة</td>
+                    </tr>
+                    <tr>
+                        <td><strong>FTP</strong></td>
+                        <td>نقل الملفات بين الأجهزة عبر الشبكة</td>
+                        <td><span class="status bad">غير مشفّر في صورته التقليدية</span></td>
+                        <td>مخصّص لنقل الملفات فقط ولا يوفّر التشفير الافتراضي لـ SSH</td>
+                    </tr>
+                    <tr>
+                        <td><strong>SFTP</strong></td>
+                        <td>نقل الملفات وإدارتها بأمان</td>
+                        <td><span class="status ok">مشفّر بالكامل (يعمل فوق SSH)</span></td>
+                        <td>ليس بديلاً مستقلاً، بل بروتوكول نقل ملفات يعتمد على نفق SSH</td>
+                    </tr>
+                    <tr>
+                        <td><strong>RDP</strong></td>
+                        <td>التحكم بواجهة سطح المكتب الرسومية</td>
+                        <td><span class="status warn">يدعم التشفير عند ضبطه</span></td>
+                        <td>يركّز على الواجهة الرسومية (Windows) بينما يركّز SSH على سطر الأوامر</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- التجربة العملية الموثقة -->
+    <section id="demo" class="panel">
+        <div class="section-header">
+            <span class="sec-num">06</span>
+            <h2>التجربة العملية الموثّقة ومحاكي PowerShell (Demo)</h2>
+        </div>
+        <p>
+            تم تنفيذ تجربة حقيقية على نظام Windows عبر PowerShell لإنشاء مفتاح Ed25519 وربطه بحساب GitHub. وعند اختبار الاتصال ظهر حجب للمنفذ 22 (<code>Connection timed out</code>)، فتم حل المشكلة بالاتصال عبر <strong>المنفذ 443</strong> وتثبيت الإعداد في ملف <code>~/.ssh/config</code>.
+        </p>
+
+        <div class="terminal-window">
+            <div class="terminal-bar">
+                <div class="win-dots">
+                    <span class="dot red"></span>
+                    <span class="dot yellow"></span>
+                    <span class="dot green"></span>
+                </div>
+                <span class="win-title">Windows PowerShell — SSH Demo Simulator</span>
+            </div>
+            <pre class="terminal-screen" id="terminalOut">PS C:\Users\Lenovo> # اضغط على الأزرار بالأسفل لتشغيل مراحل التجربة العملية بالتسلسل...</pre>
+            <div class="terminal-controls">
+                <button class="term-btn" onclick="playTerminal(1)">1. توليد المفتاح</button>
+                <button class="term-btn" onclick="playTerminal(2)">2. نسخ المفتاح العام</button>
+                <button class="term-btn" onclick="playTerminal(3)">3. فشل المنفذ 22</button>
+                <button class="term-btn" onclick="playTerminal(4)">4. النجاح عبر المنفذ 443</button>
+                <button class="term-btn" onclick="playTerminal(5)">5. ملف config الدائم</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- الرأي الشخصي والاختبار والمصادر -->
+    <section id="opinion" class="panel">
+        <div class="section-header">
+            <span class="sec-num">07</span>
+            <h2>الرأي الشخصي، اختبار سريع، والمصادر</h2>
+        </div>
+
+        <div class="cards-grid two-cols">
+            <div class="glass-card border-cyan">
+                <h3>✅ متى أستخدمه ومتى لا أستخدمه؟</h3>
+                <p><strong>أستخدمه:</strong> لإدارة خوادم Linux، والاتصال بمستودعات GitHub، ونقل الملفات عبر SFTP، وأتمتة النشر البرمجي.</p>
+                <p><strong>لا أستخدمه:</strong> عند الحاجة لواجهة سطح مكتب رسومية كاملة (حيث يكون RDP أنسب)، أو مع أجهزة قديمة ضمن شبكات معزولة تماماً.</p>
+            </div>
+            <div class="glass-card border-indigo">
+                <h3>⚠️ أبرز القيود والسلبيات</h3>
+                <p>مسؤولية حماية المفتاح الخاص بعبارة مرور، الحاجة لمعرفة بسطر الأوامر وضبط الصلاحيات، واحتمال حجب المنفذ 22 في بعض الشبكات.</p>
+            </div>
+        </div>
+
+        <div class="quiz-container">
+            <h3>🎯 اختبر فهمك للبحث</h3>
+            <div class="quiz-item">
+                <p>1. ما هو المنفذ الافتراضي لبروتوكول SSH؟</p>
+                <div class="quiz-options">
+                    <button onclick="answerQuiz(this, false)">المنفذ 80</button>
+                    <button onclick="answerQuiz(this, true)">المنفذ 22</button>
+                    <button onclick="answerQuiz(this, false)">المنفذ 21</button>
+                </div>
+            </div>
+            <div class="quiz-item">
+                <p>2. كيف تم تجاوز مشكلة حجب المنفذ 22 عند الاتصال بحساب GitHub في التجربة العملية؟</p>
+                <div class="quiz-options">
+                    <button onclick="answerQuiz(this, true)">استخدام المنفذ 443 عبر العنوان ssh.github.com</button>
+                    <button onclick="answerQuiz(this, false)">استخدام بروتوكول Telnet غير المشفر</button>
+                </div>
+            </div>
+        </div>
+
+        <h3 class="sub-heading">📚 أبرز المصادر والمراجع الرسمية (References)</h3>
+        <ul class="styled-list refs-list">
+            <li><strong>IETF RFC 4251 / 4252 / 4253 / 4254:</strong> وثائق معمارية بروتوكول SSH، المصادقة، النقل، والاتصال.</li>
+            <li><strong>IETF RFC 8709:</strong> استخدام خوارزمية Ed25519 للمفاتيح العامة في بروتوكول SSH.</li>
+            <li><strong>OpenSSH Specifications &amp; Manual Pages:</strong> التوثيق الرسمي لأدوات <code>ssh</code> و<code>ssh-keygen</code>.</li>
+            <li><strong>GitHub Docs:</strong> Connecting to GitHub with SSH &amp; Using SSH over the HTTPS port (443).</li>
+            <li><strong>AWS &amp; Microsoft Learn:</strong> توثيق الاتصال بخوادم Linux السحابية باستخدام مفاتيح SSH.</li>
+        </ul>
+    </section>
+
+</main>
+
+<footer class="footer">
+    <p>حلقة بحث تقنية: <strong>SSH &amp; SSH Keys</strong> — إعداد الطالبة: <strong>رغد مشوح</strong> | إشراف: <strong>م. عبدالله الحاج عمر</strong> (2026)</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
